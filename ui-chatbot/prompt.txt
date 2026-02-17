@@ -1,0 +1,15 @@
+I need a chat interface, similar to the one I'm sending you, but without the "Hello..." message—just a modern interface. When the user sends a message, that message should go through this endpoint:
+
+https://xxxx-xx-xx-xx-xxx.ngrok-free.app/chat/v1
+
+The JSON where you send the user's message to the endpoint should have this structure:
+{
+"message": "What courses are available on AI_ACADEMY?"
+}
+
+The response JSON you'll receive will be the following:
+{
+"response": "AI_ACADEMY offers several programs...",
+"success": true,
+"error": null
+}

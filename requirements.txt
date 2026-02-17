@@ -1,0 +1,27 @@
+# Dependencies
+
+# Framework web
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.9.0
+
+# Agent and LLM - LangChain v1.x (langchain-community 0.4.x needs langchain-core>=1.0.1)
+langchain>=1.0.0
+langchain-core>=1.0.1
+langchain-community>=0.4.0
+langchain-openai>=1.0.0
+# Required by basic_agent.py for RetrievalQA chain
+langchain-classic>=1.0.0
+
+# Vector DB
+supabase==2.10.0
+
+# Utilidades
+python-dotenv==1.0.1
+numpy==2.2.0
+
+# HTTP requests (langchain-community needs >=2.32.5)
+requests>=2.32.5
+
+# Document Processing
+pypdf==5.1.0
