@@ -1,20 +1,20 @@
 """
-REST API for Agents - AI-ACADEMY
+REST API for Agents - AIPerupe Academy
 Exposes the agent via HTTP endpoints for frontend consumption
 """
-from contextlib import asynccontextmanager
+
 import os
+from contextlib import asynccontextmanager
 from typing import Optional
 
+import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-import uvicorn
 
 from basic_agent import create_basic_agent
 from rag import run_rag_pipeline
 from react_agent import create_react_agent
-
 
 # Frontend URL for CORS
 front_end_url = os.getenv("FRONT_END_URL")
@@ -22,6 +22,7 @@ front_end_url = os.getenv("FRONT_END_URL")
 # Global agent instances
 react_agent = None
 basic_agent = None
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -46,27 +47,30 @@ async def lifespan(app: FastAPI):
     # Shutdown (if resource cleanup is needed)
     print("👋 Closing server...")
 
+
 # Initialize FastAPI with lifespan
 app = FastAPI(
-    title="Chatbot API",
+    title="ChattyBot API",
     description="API for ReAct agent",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 # Configure CORS to allow requests from Streamlit
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*", front_end_url],  # In production, specify frontend domain
-    allow_credentials=True, # Allow cookies/authentication
-    allow_methods=["*"], # Allow all HTTP methods
-    allow_headers=["*"], # Allow all headers
+    allow_credentials=True,  # Allow cookies/authentication
+    allow_methods=["*"],  # Allow all HTTP methods
+    allow_headers=["*"],  # Allow all headers
 )
+
 
 # Request model
 class ChatRequest(BaseModel):
     message: str
     session_id: Optional[str] = None  # For future history implementations
+
 
 # Response model
 class ChatResponse(BaseModel):
@@ -79,10 +83,11 @@ class ChatResponse(BaseModel):
 async def root():
     """Root endpoint to verify API is working"""
     return {
-        "message": "Chatbot API is working",
+        "message": "ChattyBot API is working",
         "version": "1.0.0",
-        "status": "online"
+        "status": "online",
     }
+
 
 @app.get("/health")
 async def health():
@@ -111,6 +116,7 @@ async def rag():
     except Exception as e:
         print(f"❌ RAG pipeline error: {e}")
         import traceback
+
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -138,6 +144,7 @@ async def chat_v1(request: ChatRequest):
     except Exception as e:
         print(f"❌ Chat v1 error: {e}")
         import traceback
+
         traceback.print_exc()
         return ChatResponse(
             response="Sorry, there was an error processing your message.",
@@ -150,7 +157,7 @@ async def chat_v1(request: ChatRequest):
 async def chat_v2(request: ChatRequest):
     """
     POST /chat/v2: uses the ReAct agent (react_agent.py).
-    LangChain agent with tools over the knowledge base for AI-ACADEMY.
+    LangChain agent with tools over the knowledge base for AIPerupe Academy.
     """
     try:
         if not react_agent:
@@ -164,16 +171,14 @@ async def chat_v2(request: ChatRequest):
         print(f"{'='*60}")
 
         # Invoke ReAct agent with LangChain v1.0 message format
-        result = react_agent.invoke({
-            "messages": [
-                {"role": "user", "content": request.message}
-            ]
-        })
+        result = react_agent.invoke(
+            {"messages": [{"role": "user", "content": request.message}]}
+        )
 
         # Agent returns a dict with "messages"; the last one is the assistant reply
         if "messages" in result and len(result["messages"]) > 0:
             last_message = result["messages"][-1]
-            if hasattr(last_message, 'content'):
+            if hasattr(last_message, "content"):
                 response = last_message.content
             else:
                 response = str(last_message)
@@ -183,32 +188,25 @@ async def chat_v2(request: ChatRequest):
         print(f"\n✅ Response generated successfully")
         print(f"{'='*60}\n")
 
-        return ChatResponse(
-            response=response,
-            success=True,
-            error=None
-        )
+        return ChatResponse(response=response, success=True, error=None)
 
     except HTTPException:
         raise
     except Exception as e:
         print(f"\n❌ Error processing message: {str(e)}")
         import traceback
+
         traceback.print_exc()
         return ChatResponse(
             response="Sorry, there was an error processing your message.",
             success=False,
-            error=str(e)
+            error=str(e),
         )
+
 
 if __name__ == "__main__":
     # Run server
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("🚀 Starting FastAPI server...")
-    print("="*60)
-    uvicorn.run(
-        app, 
-        host="0.0.0.0", 
-        port=8000,
-        log_level="info"
-    )
+    print("=" * 60)
+    uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")

@@ -19,7 +19,7 @@
 
 ## Technical Description
 
-This project is a **REST API backend** that exposes two conversational AI agents as HTTP endpoints, both designed to act as a **sales assistant for AI-ACADEMY**. The agents answer user questions by retrieving context from a domain-specific knowledge base (a PDF document) that has been chunked, embedded, and stored in a **Supabase** vector database (powered by **pgvector**).
+This project is a **REST API backend** that exposes two conversational AI agents as HTTP endpoints, both designed to act as a **sales assistant for AIPerupe Academy**. The agents answer user questions by retrieving context from a domain-specific knowledge base (a PDF document) that has been chunked, embedded, and stored in a **Supabase** vector database (powered by **pgvector**).
 
 The system implements the full **Retrieval-Augmented Generation (RAG)** pipeline:
 
@@ -114,7 +114,7 @@ The API is built with **FastAPI** and is designed to be consumed by a frontend a
 ├── .gitignore
 ├── .dockerignore               # Excludes .env, venv, README, etc. from build context
 ├── knowledge-base/
-│   └── AI_ACADEMY.pdf          # PDF loaded by rag.py (path: knowledge-base/AI_ACADEMY.pdf)
+│   └── AIPerupe_Academy.pdf          # PDF loaded by rag.py (path: knowledge-base/AIPerupe_Academy.pdf)
 ├── supabase-scripts/
 │   └── script.sql             # pgvector table and match_documents_langchain_sales_assistant function
 └── ui-chatbot/
@@ -230,7 +230,7 @@ Before using the chat endpoints, you **must** ingest the PDF into the vector sto
 curl http://localhost:8000/rag
 ```
 
-This loads `knowledge-base/AI_ACADEMY.pdf`, splits it into chunks, generates embeddings via OpenAI, and stores them in Supabase. You only need to do this **once** (or whenever the PDF content changes). Expected response:
+This loads `knowledge-base/AIPerupe_Academy.pdf`, splits it into chunks, generates embeddings via OpenAI, and stores them in Supabase. You only need to do this **once** (or whenever the PDF content changes). Expected response:
 
 ```json
 {
@@ -278,14 +278,14 @@ Response:
 ```bash
 curl -X POST http://localhost:8000/chat/v1 \
   -H "Content-Type: application/json" \
-  -d '{"message": "What programs does AI-ACADEMY offer?"}'
+  -d '{"message": "What programs does AIPerupe Academy offer?"}'
 ```
 
 Response:
 
 ```json
 {
-  "response": "AI-ACADEMY offers several programs including...",
+  "response": "AIPerupe Academy offers several programs including...",
   "success": true,
   "error": null
 }
@@ -296,14 +296,14 @@ Response:
 ```bash
 curl -X POST http://localhost:8000/chat/v2 \
   -H "Content-Type: application/json" \
-  -d '{"message": "Who are the teachers at AI-ACADEMY and what do they specialize in?"}'
+  -d '{"message": "Who are the teachers at AIPerupe Academy and what do they specialize in?"}'
 ```
 
 Response:
 
 ```json
 {
-  "response": "Based on the information in our knowledge base, the teachers at AI-ACADEMY include...",
+  "response": "Based on the information in our knowledge base, the teachers at AIPerupe Academy include...",
   "success": true,
   "error": null
 }

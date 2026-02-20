@@ -10,6 +10,7 @@ from supabase import create_client
 # Load environment variables
 load_dotenv()
 
+
 def create_basic_agent():
     """
     Creates a basic agent that queries the vector database.
@@ -20,30 +21,27 @@ def create_basic_agent():
     client = create_client(supabase_url, supabase_key)
 
     # Embedding model (same as used for loading)
-    embedding_model = OpenAIEmbeddings(model='text-embedding-ada-002')
+    embedding_model = OpenAIEmbeddings(model="text-embedding-ada-002")
 
     # Connect to existing vectorstore
     vectorstore = SupabaseVectorStore(
         client=client,
         embedding=embedding_model,
         table_name="documents_langchain_sales_assistant",
-        query_name="match_documents_langchain_sales_assistant"
+        query_name="match_documents_langchain_sales_assistant",
     )
 
     # Create retriever
     retriever = vectorstore.as_retriever(
         search_type="similarity",
-        search_kwargs={"k": 5}  # Retrieve the 5 most relevant documents
+        search_kwargs={"k": 5},  # Retrieve the 5 most relevant documents
     )
 
     # Language model
-    llm = ChatOpenAI(
-        model="gpt-4o-mini",
-        temperature=0.7
-    )
+    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.7)
 
     # Custom prompt / System instruction
-    prompt_template = """You are an expert sales assistant on AI-ACADEMY. Use the following information to answer the user's question clearly and accurately.
+    prompt_template = """You are an expert sales assistant on AIPerupe Academy. Use the following information to answer the user's question clearly and accurately.
     Context:
     {context}
 
@@ -52,8 +50,7 @@ def create_basic_agent():
     Detailed answer:"""
 
     PROMPT = PromptTemplate(
-        template=prompt_template,
-        input_variables=["context", "question"]
+        template=prompt_template, input_variables=["context", "question"]
     )
 
     # Create RetrievalQA chain
@@ -62,10 +59,11 @@ def create_basic_agent():
         chain_type="stuff",
         retriever=retriever,
         return_source_documents=True,
-        chain_type_kwargs={"prompt": PROMPT}
+        chain_type_kwargs={"prompt": PROMPT},
     )
 
     return qa_chain
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     create_basic_agent()

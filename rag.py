@@ -10,13 +10,14 @@ from supabase import create_client
 # Load environment variables
 load_dotenv()
 
+
 def run_rag_pipeline():
     """
     Load PDF, split into chunks, embed and store in Supabase.
     Returns the number of chunks indexed.
     """
     # Step 1: Document Loader
-    path = "knowledge-base/AI_ACADEMY.pdf"
+    path = "knowledge-base/AIPerupe_Academy.pdf"
     loader = PyPDFLoader(path)
     documents = loader.load()
 
@@ -28,7 +29,7 @@ def run_rag_pipeline():
     chunks = text_splitter.split_documents(documents=documents)
 
     # Step 3: Embeddings
-    embedding_model = OpenAIEmbeddings(model='text-embedding-ada-002')
+    embedding_model = OpenAIEmbeddings(model="text-embedding-ada-002")
 
     # Step 4: VectorStore - Store embeddings in Supabase
     supabase_url = os.getenv("SUPABASE_URL")
@@ -47,5 +48,5 @@ def run_rag_pipeline():
     return len(chunks)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     run_rag_pipeline()
